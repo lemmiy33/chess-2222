@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CHESS 2222 // NEON GRID</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="canvas-container"></div>
+
+    <!-- Splash / Title Screen -->
+    <div id="splash-overlay" class="overlay">
+      <div class="splash-card">
+        <div class="splash-tag">SYSTEM INITIALIZED // YEAR 2222</div>
+        <h1 class="splash-title">CHESS <span>2222</span></h1>
+        <p class="splash-sub">3D NEON TRON ARENA • SYNTHWAVE AUDIO • TACTICAL AI</p>
+
+        <div class="splash-options">
+          <div class="opt-group">
+            <label>GAME MODE</label>
+            <div class="segmented" id="splash-mode">
+              <button data-val="ai" class="active">VS AI</button>
+              <button data-val="pvp">2P LOCAL</button>
+            </div>
+          </div>
+          <div class="opt-group" id="splash-diff-group">
+            <label>AI CORE</label>
+            <div class="segmented" id="splash-diff">
+              <button data-val="easy">EASY</button>
+              <button data-val="medium" class="active">MEDIUM</button>
+              <button data-val="hard">HARD</button>
+            </div>
+          </div>
+          <div class="opt-group">
+            <label>NEON PALETTE</label>
+            <div class="segmented" id="splash-theme">
+              <button data-val="tron" class="active">TRON</button>
+              <button data-val="cyber">CYBER</button>
+              <button data-val="grid">GRID</button>
+            </div>
+          </div>
+        </div>
+
+        <button id="btn-enter-grid" class="btn-primary-glow">
+          <span>ENTER THE GRID</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Main In-Game HUD -->
+    <div id="hud" class="hud hidden">
+      <!-- Top Bar -->
+      <header class="hud-top">
+        <div class="brand-panel glass">
+          <div class="brand-title">CHESS <span>2222</span></div>
+          <div id="turn-badge" class="turn-badge white-turn">
+            <span class="pulse-dot"></span>
+            <span id="turn-text">CYAN TURN</span>
+          </div>
+        </div>
+
+        <div class="controls-bar glass">
+          <button id="btn-mode" class="hud-btn" title="Toggle AI / 2-Player">VS AI</button>
+          <button id="btn-diff" class="hud-btn" title="Cycle AI Difficulty">AI: MED</button>
+          <button id="btn-theme" class="hud-btn" title="Switch Neon Theme">TRON</button>
+          <span class="divider"></span>
+          <button id="btn-sfx" class="hud-btn active" title="Toggle Sound Effects">SFX ON</button>
+          <button id="btn-music" class="hud-btn active" title="Toggle Ambient Synth">SYNTH ON</button>
+          <span class="divider"></span>
+          <button id="btn-undo" class="hud-btn" title="Undo Move">UNDO</button>
+          <button id="btn-reset" class="hud-btn danger" title="New Match">NEW</button>
+          <span class="divider"></span>
+          <button id="btn-settings" class="hud-btn" title="Edit VFX & UI">VFX / UI</button>
+        </div>
+      </header>
+
+      <!-- Bottom Left: Camera Presets & Captured Pieces -->
+      <aside class="hud-bottom-left">
+        <div class="captured-panel glass">
+          <div class="cap-row">
+            <span class="cap-label w-label" id="cap-w-label">CYAN</span>
+            <div id="captured-by-w" class="cap-icons"></div>
+          </div>
+          <div class="cap-row">
+            <span class="cap-label b-label" id="cap-b-label">SOLAR</span>
+            <div id="captured-by-b" class="cap-icons"></div>
+          </div>
+        </div>
+
+        <div class="camera-bar glass">
+          <button data-cam="arena" class="cam-btn active">3D</button>
+          <button data-cam="top" class="cam-btn">TOP</button>
+          <button data-cam="cinematic" class="cam-btn">ANGLE</button>
+          <button data-cam="flip" class="cam-btn">FLIP</button>
+        </div>
+        <div class="hint-text">LEFT CLICK: SELECT / MOVE • RIGHT DRAG: ORBIT • SCROLL: ZOOM</div>
+      </aside>
+
+      <!-- Bottom Right: Move History -->
+      <aside id="move-log-panel" class="hud-bottom-right glass">
+        <div class="panel-header">
+          <span>MOVE LOG</span>
+          <span id="move-count" class="badge-mini">0</span>
+        </div>
+        <div id="move-list" class="move-list"></div>
+      </aside>
+
+      <!-- Live VFX & UI Editor Drawer -->
+      <aside id="settings-drawer" class="settings-drawer glass hidden">
+        <div class="drawer-header">
+          <span>VFX &amp; UI STUDIO</span>
+          <button id="btn-close-settings" class="drawer-close" title="Close">✕</button>
+        </div>
+
+        <div class="drawer-tabs">
+          <button class="drawer-tab active" data-tab="vfx">VFX</button>
+          <button class="drawer-tab" data-tab="ui">UI &amp; COLORS</button>
+        </div>
+
+        <div class="drawer-body">
+          <!-- VFX TAB -->
+          <div id="tab-vfx" class="tab-pane">
+            <div class="setting-row">
+              <div class="setting-label">
+                <span>BLOOM GLOW</span>
+                <span id="val-bloom" class="setting-val">0.34</span>
+              </div>
+              <input id="opt-bloom" type="range" min="0" max="1.2" step="0.02" value="0.34" />
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-label">
+                <span>PIECE NEON GLOW</span>
+                <span id="val-piece-glow" class="setting-val">1.05</span>
+              </div>
+              <input id="opt-piece-glow" type="range" min="0.2" max="2.4" step="0.05" value="1.05" />
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-label">
+                <span>SPARKS &amp; SHARDS</span>
+                <span id="val-sparks" class="setting-val">100%</span>
+              </div>
+              <input id="opt-sparks" type="range" min="0" max="200" step="10" value="100" />
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-label">
+                <span>DUEL SPEED</span>
+                <span id="val-duel-speed" class="setting-val">1.0x</span>
+              </div>
+              <input id="opt-duel-speed" type="range" min="0.5" max="2.0" step="0.1" value="1.0" />
+            </div>
+
+            <label class="toggle-row">
+              <span>CAPTURE DUEL ANIMATION</span>
+              <input id="opt-duel-enabled" type="checkbox" checked />
+              <span class="toggle-pill"></span>
+            </label>
+
+            <label class="toggle-row">
+              <span>CINEMATIC DUEL CAMERA</span>
+              <input id="opt-duel-cam" type="checkbox" checked />
+              <span class="toggle-pill"></span>
+            </label>
+
+            <label class="toggle-row">
+              <span>IMPACT SCREEN SHAKE</span>
+              <input id="opt-shake" type="checkbox" checked />
+              <span class="toggle-pill"></span>
+            </label>
+
+            <label class="toggle-row">
+              <span>FLOATING DATA DUST</span>
+              <input id="opt-dust" type="checkbox" checked />
+              <span class="toggle-pill"></span>
+            </label>
+          </div>
+
+          <!-- UI & COLORS TAB -->
+          <div id="tab-ui" class="tab-pane hidden">
+            <div class="setting-row">
+              <div class="setting-label">
+                <span>HUD GLASS OPACITY</span>
+                <span id="val-hud-opacity" class="setting-val">72%</span>
+              </div>
+              <input id="opt-hud-opacity" type="range" min="20" max="98" step="2" value="72" />
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-label">
+                <span>UI SCALE</span>
+                <span id="val-ui-scale" class="setting-val">100%</span>
+              </div>
+              <input id="opt-ui-scale" type="range" min="80" max="120" step="5" value="100" />
+            </div>
+
+            <div class="color-grid">
+              <label class="color-box">
+                <span>TEAM 1 NEON</span>
+                <input id="opt-color-w" type="color" value="#00f0ff" />
+              </label>
+              <label class="color-box">
+                <span>TEAM 2 NEON</span>
+                <input id="opt-color-b" type="color" value="#ff5500" />
+              </label>
+            </div>
+
+            <label class="toggle-row">
+              <span>SHOW MOVE LOG</span>
+              <input id="opt-show-log" type="checkbox" checked />
+              <span class="toggle-pill"></span>
+            </label>
+
+            <label class="toggle-row">
+              <span>SHOW CAPTURED TRAY</span>
+              <input id="opt-show-captured" type="checkbox" checked />
+              <span class="toggle-pill"></span>
+            </label>
+
+            <label class="toggle-row">
+              <span>SHOW CONTROLS HINT</span>
+              <input id="opt-show-hint" type="checkbox" checked />
+              <span class="toggle-pill"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="drawer-footer">
+          <button id="btn-reset-settings" class="hud-btn danger" style="width: 100%">
+            RESET DEFAULTS
+          </button>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Pawn Promotion Modal -->
+    <div id="promo-modal" class="overlay hidden">
+      <div class="modal-card glass">
+        <div class="modal-title">UPGRADE UNIT</div>
+        <p class="modal-sub">SELECT PROMOTION PROTOCOL</p>
+        <div class="promo-grid">
+          <button data-piece="q" class="promo-btn"><span>♛</span>QUEEN</button>
+          <button data-piece="r" class="promo-btn"><span>♜</span>ROOK</button>
+          <button data-piece="b" class="promo-btn"><span>♝</span>BISHOP</button>
+          <button data-piece="n" class="promo-btn"><span>♞</span>KNIGHT</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Game Over Modal -->
+    <div id="gameover-modal" class="overlay hidden">
+      <div class="modal-card glass">
+        <div class="splash-tag">MATCH TERMINATED</div>
+        <h2 id="gameover-title" class="modal-big-title">CHECKMATE</h2>
+        <p id="gameover-sub" class="modal-sub">CYAN DOMINATES THE GRID</p>
+        <button id="btn-rematch" class="btn-primary-glow">
+          <span>PLAY AGAIN</span>
+        </button>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
